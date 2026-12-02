@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "visualplus",
+  "version": "${version}",
+  "name": "Visual Plus",
+  "description": "FOV 확장 + 3인칭 거리 확장 + 주변 아이템 오버레이 (Mod Menu 설정창)",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.visualplus.client.VisualPlusClient"],
+    "modmenu": ["com.visualplus.config.ModMenuIntegration"]
+  },
+  "mixins": ["visualplus.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
