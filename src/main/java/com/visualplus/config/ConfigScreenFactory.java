@@ -8,6 +8,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ConfigScreenFactory {
 	public static Screen create(Screen parent) {
 		VisualPlusConfig c = VisualPlusConfig.get();
@@ -62,6 +65,10 @@ public class ConfigScreenFactory {
 				.setDefaultValue(10)
 				.setSaveConsumer(v -> c.overlayMaxLines = v)
 				.build());
+		ov.addEntry(e.startIntSlider(Text.literal("크기 (%)"), c.overlayScale, 50, 200)
+				.setDefaultValue(100)
+				.setSaveConsumer(v -> c.overlayScale = v)
+				.build());
 		ov.addEntry(e.startBooleanToggle(Text.literal("거리 표시"), c.overlayShowDistance)
 				.setDefaultValue(true)
 				.setSaveConsumer(v -> c.overlayShowDistance = v)
@@ -81,6 +88,10 @@ public class ConfigScreenFactory {
 		ov.addEntry(e.startIntSlider(Text.literal("세로 오프셋"), Math.min(c.overlayY, 1000), 0, 1000)
 				.setDefaultValue(40)
 				.setSaveConsumer(v -> c.overlayY = v)
+				.build());
+		ov.addEntry(e.startStrList(Text.literal("무시할 아이템 (이름/ID 일부)"), c.overlayIgnore)
+				.setDefaultValue(new ArrayList<>(List.of("vfx")))
+				.setSaveConsumer(v -> c.overlayIgnore = v)
 				.build());
 		ov.addEntry(e.startBooleanToggle(Text.literal("저장 후 마우스로 위치 편집 화면 열기"), false)
 				.setDefaultValue(false)

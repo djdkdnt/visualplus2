@@ -39,8 +39,8 @@ public class VisualPlusClient implements ClientModInitializer {
 					List<ItemOverlay.Entry> list = ItemOverlay.getCached();
 					int w = ItemOverlay.boxWidth(mc.textRenderer, list, c);
 					int h = ItemOverlay.boxHeight(list);
-					int x = ItemOverlay.boxX(c, w, ctx.getScaledWindowWidth());
-					int y = ItemOverlay.boxY(c, h, ctx.getScaledWindowHeight());
+					int x = ItemOverlay.boxX(c, ItemOverlay.scaled(w, c), ctx.getScaledWindowWidth());
+					int y = ItemOverlay.boxY(c, ItemOverlay.scaled(h, c), ctx.getScaledWindowHeight());
 					ItemOverlay.draw(ctx, mc.textRenderer, list, x, y, w, h, c);
 				}
 		);

@@ -61,12 +61,14 @@ public class OverlayEditScreen extends Screen {
 		List<ItemOverlay.Entry> list = entries(c);
 		int w = ItemOverlay.boxWidth(textRenderer, list, c);
 		int h = ItemOverlay.boxHeight(list);
-		int x = ItemOverlay.boxX(c, w, this.width);
-		int y = ItemOverlay.boxY(c, h, this.height);
+		int sw = ItemOverlay.scaled(w, c);
+		int sh = ItemOverlay.scaled(h, c);
+		int x = ItemOverlay.boxX(c, sw, this.width);
+		int y = ItemOverlay.boxY(c, sh, this.height);
 
 		// 마우스 왼쪽 버튼 직접 확인 (드래그 처리)
 		boolean down = GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-		boolean inside = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+		boolean inside = mouseX >= x && mouseX <= x + sw && mouseY >= y && mouseY <= y + sh;
 
 		if (down && !wasDown && inside && !doneButton.isMouseOver(mouseX, mouseY)) {
 			dragging = true;
@@ -77,13 +79,13 @@ public class OverlayEditScreen extends Screen {
 		wasDown = down;
 
 		if (dragging) {
-			int nx = Math.max(0, Math.min(this.width - w, mouseX - grabDX));
-			int ny = Math.max(0, Math.min(this.height - h, mouseY - grabDY));
-			boolean right = nx + w / 2 > this.width / 2;
-			boolean bottom = ny + h / 2 > this.height / 2;
+			int nx = Math.max(0, Math.min(this.width - sw, mouseX - grabDX));
+			int ny = Math.max(0, Math.min(this.height - sh, mouseY - grabDY));
+			boolean right = nx + sw / 2 > this.width / 2;
+			boolean bottom = ny + sh / 2 > this.height / 2;
 			c.overlayAnchor = OverlayAnchor.of(right, bottom);
-			c.overlayX = Math.max(0, right ? this.width - w - nx : nx);
-			c.overlayY = Math.max(0, bottom ? this.height - h - ny : ny);
+			c.overlayX = Math.max(0, right ? this.width - sw - nx : nx);
+			c.overlayY = Math.max(0, bottom ? this.height - sh - ny : ny);
 			x = nx;
 			y = ny;
 		}
@@ -92,10 +94,10 @@ public class OverlayEditScreen extends Screen {
 
 		// 테두리
 		int border = (dragging || inside) ? 0xFFFFFF55 : 0xFFFFFFFF;
-		ctx.fill(x - 1, y - 1, x + w + 1, y, border);
-		ctx.fill(x - 1, y + h, x + w + 1, y + h + 1, border);
-		ctx.fill(x - 1, y, x, y + h, border);
-		ctx.fill(x + w, y, x + w + 1, y + h, border);
+		ctx.fill(x - 1, y - 1, x + sw + 1, y, border);
+		ctx.fill(x - 1, y + sh, x + sw + 1, y + sh + 1, border);
+		ctx.fill(x - 1, y, x, y + sh, border);
+		ctx.fill(x + sw, y, x + sw + 1, y + sh, border);
 
 		String hint = "오버레이를 마우스로 끌어서 옮기세요. 완료 버튼 또는 ESC로 저장";
 		ctx.drawText(textRenderer, hint, (this.width - textRenderer.getWidth(hint)) / 2, 20, 0xFFFFFFFF, true);

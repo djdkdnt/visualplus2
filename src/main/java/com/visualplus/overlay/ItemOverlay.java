@@ -60,6 +60,18 @@ public class ItemOverlay {
 			ItemStack s = e.getStack();
 			if (s.isEmpty()) continue;
 			String name = s.getName().getString();
+			String lowerName = name.toLowerCase();
+			String idStr = Registries.ITEM.getId(s.getItem()).toString().toLowerCase();
+			boolean ignored = false;
+			for (String ig : c.overlayIgnore) {
+				if (ig == null || ig.isBlank()) continue;
+				String k = ig.trim().toLowerCase();
+				if (lowerName.contains(k) || idStr.contains(k)) {
+					ignored = true;
+					break;
+				}
+			}
+			if (ignored) continue;
 			String key = Registries.ITEM.getId(s.getItem()) + "|" + name;
 			Entry en = map.computeIfAbsent(key, k -> new Entry(s.copyWithCount(1), name));
 			en.count += s.getCount();
@@ -104,16 +116,30 @@ public class ItemOverlay {
 		return c.overlayAnchor.isBottom() ? screenH - h - c.overlayY : c.overlayY;
 	}
 
+	public static float scale(VisualPlusConfig c) {
+		return c.overlayScale / 100f;
+	}
+
+	public static int scaled(int v, VisualPlusConfig c) {
+		return (int) Math.ceil(v * scale(c));
+	}
+
+	/** x, y는 화면 좌표, w, h는 크기 적용 전 박스 크기. */
 	public static void draw(DrawContext ctx, TextRenderer tr, List<Entry> entries, int x, int y, int w, int h, VisualPlusConfig c) {
 		if (entries.isEmpty()) return;
+		float s = scale(c);
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate((float) x, (float) y);
+		ctx.getMatrices().scale(s, s);
 		if (c.overlayBackground) {
-			ctx.fill(x, y, x + w, y + h, 0x90000000);
+			ctx.fill(0, 0, w, h, 0x90000000);
 		}
 		for (int i = 0; i < entries.size(); i++) {
 			Entry e = entries.get(i);
-			int ly = y + PAD + i * LINE_HEIGHT;
-			ctx.drawItem(e.stack, x + PAD, ly);
-			ctx.drawText(tr, label(e, c), x + PAD + 20, ly + 5, 0xFFFFFFFF, true);
+			int ly = PAD + i * LINE_HEIGHT;
+			ctx.drawItem(e.stack, PAD, ly);
+			ctx.drawText(tr, label(e, c), PAD + 20, ly + 5, 0xFFFFFFFF, true);
 		}
+		ctx.getMatrices().popMatrix();
 	}
 }

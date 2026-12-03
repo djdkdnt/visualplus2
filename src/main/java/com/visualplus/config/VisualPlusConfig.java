@@ -7,6 +7,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public class VisualPlusConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -29,6 +31,8 @@ public class VisualPlusConfig {
 	public int overlayMaxLines = 10;
 	public boolean overlayShowDistance = true;
 	public boolean overlayBackground = true;
+	public int overlayScale = 100;
+	public List<String> overlayIgnore = new ArrayList<>(List.of("vfx"));
 
 	public static VisualPlusConfig get() {
 		return instance;
@@ -48,9 +52,11 @@ public class VisualPlusConfig {
 		c.cameraDistance = Math.max(1, Math.min(30, c.cameraDistance));
 		c.overlayRange = Math.max(1, Math.min(64, c.overlayRange));
 		c.overlayMaxLines = Math.max(1, Math.min(30, c.overlayMaxLines));
+		c.overlayScale = Math.max(50, Math.min(200, c.overlayScale));
 		c.overlayX = Math.max(0, c.overlayX);
 		c.overlayY = Math.max(0, c.overlayY);
 		if (c.overlayAnchor == null) c.overlayAnchor = OverlayAnchor.TOP_LEFT;
+		if (c.overlayIgnore == null) c.overlayIgnore = new ArrayList<>(List.of("vfx"));
 	}
 
 	public static void save() {
